@@ -14,7 +14,233 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      answers: {
+        Row: {
+          answer: string
+          id: string
+          is_correct: boolean
+          points_earned: number | null
+          question_id: string
+          room_id: string
+          submitted_at: string
+          time_taken: number | null
+          user_id: string
+        }
+        Insert: {
+          answer: string
+          id?: string
+          is_correct?: boolean
+          points_earned?: number | null
+          question_id: string
+          room_id: string
+          submitted_at?: string
+          time_taken?: number | null
+          user_id: string
+        }
+        Update: {
+          answer?: string
+          id?: string
+          is_correct?: boolean
+          points_earned?: number | null
+          question_id?: string
+          room_id?: string
+          submitted_at?: string
+          time_taken?: number | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "answers_question_id_fkey"
+            columns: ["question_id"]
+            isOneToOne: false
+            referencedRelation: "questions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "answers_room_id_fkey"
+            columns: ["room_id"]
+            isOneToOne: false
+            referencedRelation: "rooms"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      participants: {
+        Row: {
+          display_name: string
+          id: string
+          joined_at: string
+          room_id: string
+          score: number | null
+          user_id: string
+        }
+        Insert: {
+          display_name: string
+          id?: string
+          joined_at?: string
+          room_id: string
+          score?: number | null
+          user_id: string
+        }
+        Update: {
+          display_name?: string
+          id?: string
+          joined_at?: string
+          room_id?: string
+          score?: number | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "participants_room_id_fkey"
+            columns: ["room_id"]
+            isOneToOne: false
+            referencedRelation: "rooms"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      profiles: {
+        Row: {
+          avatar_url: string | null
+          created_at: string
+          display_name: string
+          id: string
+          updated_at: string
+        }
+        Insert: {
+          avatar_url?: string | null
+          created_at?: string
+          display_name: string
+          id: string
+          updated_at?: string
+        }
+        Update: {
+          avatar_url?: string | null
+          created_at?: string
+          display_name?: string
+          id?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      questions: {
+        Row: {
+          admin_id: string
+          correct_answer: string
+          created_at: string
+          folder: string | null
+          id: string
+          options: Json
+          points: number | null
+          question_text: string
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          admin_id: string
+          correct_answer: string
+          created_at?: string
+          folder?: string | null
+          id?: string
+          options: Json
+          points?: number | null
+          question_text: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          admin_id?: string
+          correct_answer?: string
+          created_at?: string
+          folder?: string | null
+          id?: string
+          options?: Json
+          points?: number | null
+          question_text?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      room_questions: {
+        Row: {
+          created_at: string
+          id: string
+          question_id: string
+          question_order: number
+          room_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          question_id: string
+          question_order: number
+          room_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          question_id?: string
+          question_order?: number
+          room_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "room_questions_question_id_fkey"
+            columns: ["question_id"]
+            isOneToOne: false
+            referencedRelation: "questions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "room_questions_room_id_fkey"
+            columns: ["room_id"]
+            isOneToOne: false
+            referencedRelation: "rooms"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      rooms: {
+        Row: {
+          admin_id: string
+          code: string
+          created_at: string
+          current_question_index: number | null
+          id: string
+          name: string
+          question_time_limit: number | null
+          show_leaderboard: boolean | null
+          status: Database["public"]["Enums"]["room_status"]
+          updated_at: string
+        }
+        Insert: {
+          admin_id: string
+          code: string
+          created_at?: string
+          current_question_index?: number | null
+          id?: string
+          name: string
+          question_time_limit?: number | null
+          show_leaderboard?: boolean | null
+          status?: Database["public"]["Enums"]["room_status"]
+          updated_at?: string
+        }
+        Update: {
+          admin_id?: string
+          code?: string
+          created_at?: string
+          current_question_index?: number | null
+          id?: string
+          name?: string
+          question_time_limit?: number | null
+          show_leaderboard?: boolean | null
+          status?: Database["public"]["Enums"]["room_status"]
+          updated_at?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
@@ -23,7 +249,7 @@ export type Database = {
       [_ in never]: never
     }
     Enums: {
-      [_ in never]: never
+      room_status: "WAITING" | "QUESTION_ACTIVE" | "SCOREBOARD" | "FINISHED"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -150,6 +376,8 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      room_status: ["WAITING", "QUESTION_ACTIVE", "SCOREBOARD", "FINISHED"],
+    },
   },
 } as const
