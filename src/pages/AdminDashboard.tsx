@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
-import { Plus, BookOpen, Users, Play, Settings, ArrowLeft } from 'lucide-react';
+import { Plus, BookOpen, Users, Play, Settings, ArrowLeft, Trash2 } from 'lucide-react';
 
 interface Room {
   id: string;
@@ -111,6 +111,32 @@ export default function AdminDashboard() {
     } catch (error: any) {
       toast({
         title: "Failed to create room",
+        description: error.message,
+        variant: "destructive",
+      });
+    }
+  };
+
+  const deleteRoom = async (roomId: string) => {
+    if (!confirm('Are you sure you want to delete this room? This action cannot be undone.')) return;
+
+    try {
+      const { error } = await supabase
+        .from('rooms')
+        .delete()
+        .eq('id', roomId);
+
+      if (error) throw error;
+
+      toast({
+        title: "Room deleted",
+        description: "The room has been removed successfully.",
+      });
+
+      fetchData(); // Refresh data
+    } catch (error: any) {
+      toast({
+        title: "Failed to delete room",
         description: error.message,
         variant: "destructive",
       });
@@ -305,6 +331,14 @@ export default function AdminDashboard() {
                                 Manage
                               </Button>
                             </Link>
+                            <Button 
+                              size="sm" 
+                              variant="outline"
+                              onClick={() => deleteRoom(room.id)}
+                              className="text-destructive hover:text-destructive"
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </Button>
                           </div>
                         </div>
                       </div>

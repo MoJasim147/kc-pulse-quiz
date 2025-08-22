@@ -8,6 +8,7 @@ import Landing from "./pages/Landing";
 import Auth from "./pages/Auth";
 import JoinGame from "./pages/JoinGame";
 import AdminDashboard from "./pages/AdminDashboard";
+import Questions from "./pages/Questions";
 import GameAdmin from "./pages/GameAdmin";
 import GamePlay from "./pages/GamePlay";
 import NotFound from "./pages/NotFound";
@@ -26,6 +27,7 @@ const App = () => (
             <Route path="/auth" element={<Auth />} />
             <Route path="/join" element={<JoinGame />} />
             <Route path="/admin" element={<AdminDashboard />} />
+            <Route path="/admin/questions" element={<Questions />} />
             <Route path="/game/:roomId/admin" element={<GameAdmin />} />
             <Route path="/game/:roomId/play" element={<GamePlay />} />
             <Route path="*" element={<NotFound />} />
