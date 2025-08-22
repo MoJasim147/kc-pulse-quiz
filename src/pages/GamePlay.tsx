@@ -264,7 +264,19 @@ export default function GamePlay() {
                 <Card>
                   <CardContent className="p-6 text-center">
                     <Trophy className="w-12 h-12 text-game-warning mx-auto mb-4" />
-                    <h3 className="text-xl font-bold mb-2">Round Complete!</h3>
+                    <h3 className="text-xl font-bold mb-2">Question {(room.current_question_index || 0) + 1} Results</h3>
+                    <div className="grid grid-cols-2 gap-4 mb-4">
+                      <div className="p-3 bg-muted rounded-lg">
+                        <p className="text-sm text-muted-foreground">Your Answer</p>
+                        <p className="font-medium">{myAnswer || 'No answer'}</p>
+                      </div>
+                      <div className="p-3 bg-muted rounded-lg">
+                        <p className="text-sm text-muted-foreground">Points Earned</p>
+                        <p className="font-medium text-game-secondary">
+                          {answers.find(a => a.question_id === currentQuestion?.questions.id && a.user_id === user.id)?.points_earned || 0}
+                        </p>
+                      </div>
+                    </div>
                     <p className="text-muted-foreground">
                       Waiting for the next question...
                     </p>

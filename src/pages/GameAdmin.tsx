@@ -132,7 +132,6 @@ export default function GameAdmin() {
   const showScoreboard = async () => {
     stop();
     await updateRoomStatus('SCOREBOARD');
-    await calculateScores();
   };
 
   const nextQuestion = async () => {
@@ -152,50 +151,6 @@ export default function GameAdmin() {
     start();
   };
 
-  const calculateScores = async () => {
-    if (!currentQuestion) return;
-
-    try {
-      // Get all answers for current question
-      const currentAnswers = answers.filter(a => a.question_id === currentQuestion.questions.id);
-      
-      // Calculate points for each answer
-      for (const answer of currentAnswers) {
-        const isCorrect = answer.answer === currentQuestion.questions.correct_answer;
-        const basePoints = currentQuestion.questions.points;
-        const timeBonus = answer.time_taken ? Math.max(0, basePoints * (1 - answer.time_taken / (room?.question_time_limit! * 1000))) : 0;
-        const pointsEarned = isCorrect ? Math.round(basePoints + timeBonus) : 0;
-
-        // Update answer with calculated points
-        await supabase
-          .from('answers')
-          .update({
-            is_correct: isCorrect,
-            points_earned: pointsEarned
-          })
-          .eq('id', answer.id);
-
-        // Update participant score
-        if (isCorrect) {
-          const participant = participants.find(p => p.user_id === answer.user_id);
-          if (participant) {
-            await supabase
-              .from('participants')
-              .update({
-                score: participant.score + pointsEarned
-              })
-              .eq('id', participant.id);
-          }
-        }
-      }
-    } catch (error: any) {
-      toast({
-        title: "Error calculating scores",
-        description: error.message,
-        variant: "destructive",
-      });
-    }
-  };
 
   if (loading) {
     return (
